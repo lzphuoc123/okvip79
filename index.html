@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tài Xỉu Siêu Cấp 2026 - Chat Edition</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; user-select:none; }
+    body { min-height:100vh; display:flex; justify-content:center; align-items:center; overflow:hidden; background:radial-gradient(circle at top,#ffcf66 0%,#6f001f 35%,#2d0012 100%); color:white; }
+    .game { position:relative; width:100%; height:100vh; overflow:hidden; display: flex; }
+
+    /* Main Game Area */
+    .game-main { position: relative; flex: 1; height: 100%; }
+
+    /* Chat Box Styles */
+    .chat-panel { width: 320px; background: rgba(0, 0, 0, 0.85); border-left: 2px solid #ffd700; display: flex; flex-direction: column; z-index: 200; backdrop-filter: blur(10px); }
+    .chat-header { padding: 15px; background: linear-gradient(to right, #6f001f, #2d0012); border-bottom: 1px solid #ffd700; font-weight: bold; color: #ffd700; text-align: center; font-size: 18px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-msg { font-size: 13px; line-height: 1.4; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.05); }
+    .chat-user { font-weight: bold; color: #ffd700; margin-right: 5px; }
+    .chat-text { color: #eee; }
+    .chat-input-area { padding: 10px; border-top: 1px solid #444; display: flex; gap: 5px; }
+    .chat-input { flex: 1; background: #222; border: 1px solid #555; border-radius: 4px; padding: 8px; color: white; outline: none; user-select: text; }
+    .chat-send { background: #ffd700; color: #000; border: none; padding: 8px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #ffd700; border-radius: 10px; }
+
+    /* Original Styles */
+    .dragon-effect { position: absolute; z-index: 1000; pointer-events: none; display: none; text-align: center; width: 100%; left: 0; top: 40%; }
+    .jackpot-win-text { font-size: 80px; font-weight: 900; color: #fff; text-shadow: 0 0 20px gold, 0 0 40px red; margin: 0; animation: jackpot-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .jackpot-win-amount { font-size: 60px; color: #ffd700; font-weight: bold; text-shadow: 0 0 15px black; }
+    @keyframes jackpot-pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .dragon-active { display: block; }
+
+    .top-bar { position:absolute; top:20px; left:20px; z-index:100; }
+    .coin-box { display:flex; align-items:center; gap:15px; background:rgba(0,0,0,0.8); border:2px solid #ffd700; padding:10px 25px; border-radius:30px; box-shadow: 0 0 15px gold; }
+    .coin { font-size:24px; color:#ffd700; font-weight:bold; }
+
+    .jackpot-wrap { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); z-index: 15; text-align: center; background: rgba(0,0,0,0.5); padding: 5px 40px; border-radius: 50px; border: 2px solid gold; animation: jackpot-glow 2s infinite alternate; }
+    @keyframes jackpot-glow { from { box-shadow: 0 0 5px gold; } to { box-shadow: 0 0 20px gold; } }
+    .jackpot-value { font-size: 32px; font-weight: 900; color: #fff; text-shadow: 0 0 10px gold; }
+
+    .timer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 80px; font-weight: 900; color: #fff; z-index: 60; text-shadow: 0 0 20px red; pointer-events: none; }
+
+    .board { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 40px; }
+    .bet-side { display:flex; flex-direction:column; align-items:center; gap:5px; width:350px; }
+    .label { font-size:160px; font-weight:900; background:linear-gradient(to bottom, #fff, #ffd700); -webkit-background-clip:text; -webkit-text-fill-color:transparent; filter: drop-shadow(0 0 20px rgba(0,0,0,0.9)); cursor: pointer; transition: 0.2s; }
+    .label-win-flash { animation: label-blink 0.4s infinite alternate; }
+    @keyframes label-blink { from { opacity: 1; transform: scale(1); } to { opacity: 0.5; transform: scale(1.05); } }
+    
+    .bet-info { background: rgba(0,0,0,0.7); padding: 15px; border-radius: 20px; border: 2px solid #ffd700; text-align: center; min-width: 280px; }
+    .total-bet-val { color: #ffd700; font-weight: 900; font-size: 32px; font-family: 'Courier New', monospace; }
+    .user-bet-info { font-size: 16px; color: #00ff90; margin-top: 5px; font-weight: bold; }
+    .count-info { font-size: 14px; color: #ccc; margin-top: 5px; }
+
+    .center-area { position:relative; width:400px; height:400px; display:flex; flex-direction:column; align-items:center; justify-content:center; margin-top: 80px; }
+    .dice-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 5; transform: scale(1.4); }
+    .dice { width:65px; height:65px; background:white; border-radius:12px; position:relative; box-shadow: inset 0 0 10px #ccc; }
+    .dice .dot { position: absolute; width: 13px; height: 13px; background: #222; border-radius: 50%; transform: translate(-50%, -50%); }
+    .dice .dot.red { background: #d00; width: 15px; height: 15px; }
+    .bowl { position:absolute; width:280px; height:280px; border-radius:50%; background:radial-gradient(circle at 30% 30%, #444, #000); border:8px solid #222; z-index:50; cursor:grab; touch-action: none; box-shadow: 0 15px 40px rgba(0,0,0,0.9); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+    .chip-container { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 100; background: rgba(0,0,0,0.6); padding: 12px 20px; border-radius: 60px; backdrop-filter: blur(10px); width: max-content; }
+    .chip { width: 62px; height: 62px; border-radius: 50%; border: 3px dashed rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; cursor: pointer; transition: 0.2s; color: white; }
+    .chip.active { transform: translateY(-15px); outline: 4px solid #ffd700; box-shadow: 0 0 20px gold; }
+    .c1k { background: #2196f3; } .c10k { background: #4caf50; } .c100k { background: #9c27b0; } .c1m { background: #3f51b5; } 
+    .c50m { background: #ff9800; } .c100m { background: #607d8b; } .call { background: linear-gradient(to bottom, #ffd700, #ff8c00); color: black; }
+
+    .message { position:absolute; bottom:220px; left:50%; transform:translateX(-50%); font-size:28px; font-weight: bold; color: #ffd700; text-align: center; width: 100%; text-shadow: 0 2px 10px black; }
+    .history-container { position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+    .go-stone { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+    .stone-tai { background: #111; color: #ffd700; border: 1px solid #444; }
+    .stone-xiu { background: #fff; color: #000; border: 1px solid #ccc; }
+
+    #status-tai, #status-xiu { font-size: 30px; font-weight: bold; height: 35px; margin-top: 5px; }
+
+    /* --- PHẦN THÊM MỚI: GIẢM KÍCH THƯỚC 50% TRÊN MOBILE --- */
+    @media screen and (max-width: 1024px) {
+        .game { flex-direction: column; }
+        .chat-panel { width: 100%; height: 30vh; border-left: none; border-top: 2px solid #ffd700; order: 2; }
+        .game-main { 
+            height: 70vh; 
+            order: 1; 
+            overflow: hidden; 
+            transform: scale(0.5); /* Giảm toàn bộ kích thước vùng game xuống 50% */
+            transform-origin: center top; /* Căn giữa từ phía trên để không bị mất lề */
+            width: 200%; /* Bù lại chiều rộng do scale 0.5 */
+            left: -50%; /* Căn chỉnh lại vị trí sau khi bù chiều rộng */
+        }
+        .board { padding: 0 20px; }
+        .chip-container { bottom: 5px; }
+        /* Tối ưu lại vị trí tin nhắn và lịch sử cho phù hợp tỉ lệ scale */
+        .message { bottom: 250px; }
+        .history-container { bottom: 150px; }
+    }
+
+    /* Xử lý màn hình cực nhỏ khi xoay ngang */
+    @media screen and (max-height: 500px) {
+        .chat-panel { display: none; }
+        .game-main { height: 100vh; transform: scale(0.45); top: -10%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game">
+    <div class="game-main">
+        <div id="dragon" class="dragon-effect">
+            <div class="jackpot-win-text">BÃO NỔ HŨ</div>
+            <div class="jackpot-win-amount" id="win-amount-text">+0</div>
+        </div>
+
+        <div class="top-bar">
+          <div class="coin-box"><div class="coin">🪙 <span id="coins">300,000</span></div></div>
+        </div>
+
+        <div class="jackpot-wrap">
+            <div style="font-size: 12px; color: gold; font-weight: bold;">HŨ RỒNG</div>
+            <div class="jackpot-value" id="jackpot-value">250,000</div>
+        </div>
+
+        <div class="board">
+          <div class="bet-side">
+            <div class="label" id="label-tai" onclick="placeBet('tai')">TÀI</div>
+            <div class="bet-info">
+                <div class="total-bet-val" id="total-tai">0</div>
+                <div class="user-bet-info">Cược: <span id="user-tai">0</span></div>
+                <div class="count-info">👥 <span id="count-tai">0</span> người</div>
+                <div id="status-tai"></div>
+            </div>
+          </div>
+
+          <div class="center-area">
+            <div class="dice-wrap">
+                <div style="display:flex; gap:12px"><div id="dice1" class="dice"></div><div id="dice2" class="dice"></div></div>
+                <div id="dice3" class="dice"></div>
+            </div>
+            <div class="bowl" id="bowl"></div>
+            <div class="timer" id="timer">30</div>
+          </div>
+
+          <div class="bet-side">
+            <div class="label" id="label-xiu" onclick="placeBet('xiu')">XỈU</div>
+            <div class="bet-info">
+                <div class="total-bet-val" id="total-xiu">0</div>
+                <div class="user-bet-info">Cược: <span id="user-xiu">0</span></div>
+                <div class="count-info">👥 <span id="count-xiu">0</span> người</div>
+                <div id="status-xiu"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="message" id="msg">Mời đặt cược!</div>
+        <div class="history-container" id="history-box"></div>
+
+        <div class="chip-container">
+          <div class="chip c1k" onclick="selectChip(1000, this)">1K</div>
+          <div class="chip c10k" onclick="selectChip(10000, this)">10K</div>
+          <div class="chip c100k" onclick="selectChip(100000, this)">100K</div>
+          <div class="chip c1m" onclick="selectChip(1000000, this)">1M</div>
+          <div class="chip c50m" onclick="selectChip(50000000, this)">50M</div>
+          <div class="chip c100m" onclick="selectChip(100000000, this)">100M</div>
+          <div class="chip call" onclick="selectChip('all', this)">ALL IN</div>
+        </div>
+    </div>
+
+    <div class="chat-panel">
+        <div class="chat-header">KÊNH CHAT THẾ GIỚI</div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Nhập nội dung..." maxlength="50" onkeypress="if(event.keyCode==13) sendUserChat()">
+            <button class="chat-send" onclick="sendUserChat()">GỬI</button>
+        </div>
+    </div>
+  </div>
+
+<script>
+    /* TOÀN BỘ LOGIC GAME GIỮ NGUYÊN 100% NHƯ BẢN GỐC */
+    let coins = 300000, jackpot = 250000, timer = 30, roundCount = 0;
+    let isBetting = false, isNanTime = false, selectedValue = 0;
+    let userBets = { tai: 0, xiu: 0 }, botBets = { tai: 0, xiu: 0 }, peopleCount = { tai: 0, xiu: 0 };
+    let results = [1, 1, 1];
+    let lastWinSide = "";
+
+    const botNames = ["ĐạiGiaBìnhDương", "ThầnBài_Vip", "Linh_Kute", "ÔngBầu6789", "CầuCầuCầu", "AllInThôi", "KẻHủyDiệt", "XinLộcVip", "CơmGạo_88", "BéÚt", "ThánhDựĐoán"];
+    const chatTemplates = {
+        betting: ["Vào Tài đi anh em ơi", "Xỉu chắc ván này", "Cầu này nghi về Tài lắm", "Đánh nhẹ tay thôi", "Hũ cao quá, nổ cái đi", "Tài 200m rồi", "Theo cầu Xỉu đi các bác"],
+        win: ["Húp rồi kkk", "Về Tài thật, đỉnh quá", "Đã bảo là Xỉu mà", "Lụm lúa!", "Rực rỡ quá anh em ơi", "Lên là lên luôn", "Bú đậm rồi"],
+        lose: ["Trời ơi sao lại về thế", "Cầu gãy rồi", "Mất con SH rồi", "Á đù, cay thế", "Hết sạch tiền rồi", "Đánh Xỉu ra Tài, vãi thật", "Đen thế không biết"],
+        xinloc: ["Ai thắng cho xin ít lộc với", "Bác ThầnBài ơi cho xin ít lộc về bờ", "Sắp ra đê rồi, ai giúp với", "Tài xỉu cứu tôi", "Cho xin ít lộc nạp thẻ các bác"],
+        bao: ["ÔI NỔ HŨ RỒI!!!!", "Giàu rồi anh em ơi!", "Bão kìa, vãi thật", "Ước gì đặt ván đó", "Jackpot nổ tung trời"]
+    };
+
+    function addChatMessage(user, text, isSystem = false) {
+        const box = document.getElementById('chat-messages');
+        const msg = document.createElement('div');
+        msg.className = 'chat-msg';
+        if (isSystem) msg.style.background = 'rgba(255, 215, 0, 0.1)';
+        msg.innerHTML = `<span class="chat-user">${user}:</span><span class="chat-text">${text}</span>`;
+        box.appendChild(msg);
+        box.scrollTop = box.scrollHeight;
+        if (box.children.length > 50) box.removeChild(box.firstChild);
+    }
+
+    function botChatLogic(type) {
+        const name = botNames[Math.floor(Math.random() * botNames.length)];
+        const list = chatTemplates[type];
+        const text = list[Math.floor(Math.random() * list.length)];
+        addChatMessage(name, text);
+    }
+
+    function sendUserChat() {
+        const input = document.getElementById('chat-input');
+        if (input.value.trim() === "") return;
+        addChatMessage("BẠN", input.value, true);
+        input.value = "";
+    }
+
+    setInterval(() => {
+        if (isBetting && Math.random() > 0.7) {
+            botChatLogic(Math.random() > 0.2 ? 'betting' : 'xinloc');
+        }
+    }, 4000);
+
+    function renderDice(id, val) {
+        const el = document.getElementById(id); el.innerHTML = '';
+        const dots = {1:[[50,50]],2:[[25,25],[75,75]],3:[[25,25],[50,50],[75,75]],4:[[25,25],[25,75],[75,25],[75,75]],5:[[25,25],[25,75],[75,25],[75,75],[50,50]],6:[[25,25],[25,50],[25,75],[75,25],[75,50],[75,75]]};
+        dots[val].forEach(p => {
+            const d = document.createElement('div'); d.className = 'dot' + (val === 1 || val === 4 ? ' red' : '');
+            d.style.left = p[0] + '%'; d.style.top = p[1] + '%'; el.appendChild(d);
+        });
+    }
+
+    function selectChip(val, el) { if (!isBetting) return; document.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); selectedValue = val; }
+
+    function placeBet(side) {
+        if (!isBetting || selectedValue === 0) return;
+        let otherSide = side === 'tai' ? 'xiu' : 'tai';
+        if (userBets[otherSide] > 0) {
+            document.getElementById('msg').innerText = "Chỉ được phép đặt một bên!";
+            document.getElementById('msg').style.color = "#ff4444";
+            setTimeout(() => { if(isBetting) { document.getElementById('msg').innerText = "Mời đặt cược!"; document.getElementById('msg').style.color = "#ffd700"; } }, 1500);
+            return;
+        }
+        let amount = (selectedValue === 'all') ? coins : selectedValue;
+        if (amount > coins || coins <= 0) return;
+        if (userBets[side] === 0) peopleCount[side]++;
+        jackpot += (amount * 0.001);
+        coins -= amount; userBets[side] += amount; updateUI();
+    }
+
+    function botAction() {
+        if (!isBetting) return;
+        let side = Math.random() > 0.5 ? 'tai' : 'xiu';
+        let amount = Math.floor(Math.random() * 50000000) + 20000000;
+        jackpot += (amount * 0.001);
+        botBets[side] += amount;
+        if (Math.random() > 0.4) peopleCount[side] += Math.floor(Math.random() * 5);
+        updateUI();
+    }
+
+    function canCuaLogic() {
+        const totalTai = userBets.tai + botBets.tai;
+        const totalXiu = userBets.xiu + botBets.xiu;
+        if (totalTai === totalXiu) return;
+        let diff = Math.abs(totalTai - totalXiu);
+        let heavierSide = totalTai > totalXiu ? 'tai' : 'xiu';
+        let userShare = userBets[heavierSide] / (userBets[heavierSide] + botBets[heavierSide]);
+        let refundAmount = Math.floor(diff * userShare);
+        if (refundAmount > 0) {
+            coins += refundAmount; userBets[heavierSide] -= refundAmount;
+            document.getElementById(`status-${heavierSide}`).innerText = `Trả cân: +${refundAmount.toLocaleString()}`;
+            document.getElementById(`status-${heavierSide}`).style.color = "#ffeb3b";
+        }
+        if (heavierSide === 'tai') botBets.tai -= (diff - refundAmount); else botBets.xiu -= (diff - refundAmount);
+        updateUI();
+    }
+
+    function finalizeResult() {
+        if (!isNanTime) return; isNanTime = false;
+        document.getElementById('timer').style.display = 'none';
+        const sum = results.reduce((a, b) => a + b, 0);
+        const isBao = (results[0] === results[1] && results[1] === results[2]);
+        const winSide = sum >= 11 ? 'tai' : 'xiu';
+        const loseSide = winSide === 'tai' ? 'xiu' : 'tai';
+        lastWinSide = winSide;
+        document.getElementById(`label-${winSide}`).classList.add('label-win-flash');
+        
+        if (isBao) {
+            const dragon = document.getElementById('dragon');
+            let totalWinners = peopleCount[winSide] || 1;
+            let sharePerPerson = Math.floor(jackpot / totalWinners); 
+            if (userBets[winSide] > 0) {
+                let winM = Math.floor(userBets[winSide] * 1.95) + sharePerPerson;
+                coins += winM;
+                document.getElementById(`status-${winSide}`).innerText = `NỔ HŨ! +${winM.toLocaleString()}`;
+                document.getElementById(`status-${winSide}`).style.color = "gold";
+            }
+            document.getElementById('win-amount-text').innerText = `+${sharePerPerson.toLocaleString()}/người`;
+            dragon.classList.add('dragon-active');
+            setTimeout(() => dragon.classList.remove('dragon-active'), 4000);
+            document.getElementById('msg').innerText = `BÃO ${results[0]} - NỔ HŨ ${winSide.toUpperCase()}!`;
+            jackpot = 250000;
+            botChatLogic('bao');
+        } else {
+            if (userBets[winSide] > 0) {
+                let winM = Math.floor(userBets[winSide] * 1.95); coins += winM;
+                document.getElementById(`status-${winSide}`).innerText = `+${winM.toLocaleString()}`;
+                document.getElementById(`status-${winSide}`).style.color = "#00ff90";
+            }
+            if (userBets[loseSide] > 0) {
+                document.getElementById(`status-${loseSide}`).innerText = `-${userBets[loseSide].toLocaleString()}`;
+                document.getElementById(`status-${loseSide}`).style.color = "#ff4444";
+            }
+            document.getElementById('msg').innerText = `${sum} điểm - ${winSide.toUpperCase()}`;
+        }
+
+        setTimeout(() => {
+            for(let i=0; i<3; i++) {
+                setTimeout(() => botChatLogic(Math.random() > 0.4 ? 'win' : 'lose'), i * 800);
+            }
+        }, 500);
+
+        addHistory(winSide); updateUI(); setTimeout(startRound, 5000);
+    }
+
+    function startRound() {
+        roundCount++;
+        isBetting = true; isNanTime = false; timer = 30;
+        userBets = { tai: 0, xiu: 0 }; 
+        let baseTai = Math.floor(Math.random() * 600000000) + 350000000;
+        let baseXiu = Math.floor(Math.random() * 600000000) + 350000000;
+        botBets = { tai: baseTai, xiu: baseXiu };
+        peopleCount = { tai: Math.floor(Math.random()*100)+200, xiu: Math.floor(Math.random()*100)+200 };
+        
+        document.querySelectorAll('[id^="status-"]').forEach(el => el.innerText = "");
+        document.querySelectorAll('.label').forEach(el => el.classList.remove('label-win-flash'));
+        document.getElementById('bowl').style.display = 'block'; 
+        document.getElementById('bowl').style.transform = 'translate(-50%, -50%)';
+        document.getElementById('timer').style.display = 'block'; 
+        document.getElementById('msg').innerText = "Mời đặt cược!";
+        document.getElementById('msg').style.color = "#ffd700";
+        
+        const clock = setInterval(() => {
+            timer--; for(let i=0; i<5; i++) botAction();
+            document.getElementById('timer').innerText = timer;
+            if (timer <= 0) { clearInterval(clock); isBetting = false; canCuaLogic(); startNanPhase(); }
+        }, 1000);
+    }
+
+    function startNanPhase() {
+        isNanTime = true; document.getElementById('msg').innerText = "Mời nặn bát!";
+        if (roundCount === 1 || Math.random() < 0.05) { 
+            let v = Math.floor(Math.random()*6)+1; results = [v,v,v]; 
+        } else { 
+            results = [1,2,3].map(() => Math.floor(Math.random()*6)+1); 
+            if(results[0]==results[1]&&results[1]==results[2]) results[2]=results[2]==6?1:results[2]+1; 
+        }
+        results.forEach((v, i) => renderDice(`dice${i+1}`, v));
+        setTimeout(() => { if (isNanTime) { document.getElementById('bowl').style.display = 'none'; finalizeResult(); } }, 10000);
+    }
+
+    let isDrag = false, sx, sy;
+    document.getElementById('bowl').addEventListener('pointerdown', e => { if(isNanTime){ isDrag = true; sx=e.clientX; sy=e.clientY; } });
+    document.addEventListener('pointermove', e => {
+        if(!isDrag) return;
+        let dx = (e.clientX-sx) * 2; /* Nhân 2 để bù trừ tỉ lệ scale 0.5 trên mobile */
+        let dy = (e.clientY-sy) * 2;
+        document.getElementById('bowl').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+        if(Math.sqrt(dx*dx+dy*dy) > 150) { isDrag = false; document.getElementById('bowl').style.display = 'none'; finalizeResult(); }
+    });
+
+    function addHistory(s) {
+        const h = document.getElementById('history-box');
+        const st = document.createElement('div'); st.className = `go-stone stone-${s}`; st.innerText = s[0].toUpperCase();
+        h.appendChild(st); if(h.children.length > 15) h.removeChild(h.firstChild);
+    }
+
+    function initHistory() { for(let i = 0; i < 9; i++) addHistory(Math.random() > 0.5 ? 'tai' : 'xiu'); }
+
+    function updateUI() {
+        document.getElementById('coins').innerText = coins.toLocaleString();
+        document.getElementById('jackpot-value').innerText = Math.floor(jackpot).toLocaleString();
+        document.getElementById('user-tai').innerText = userBets.tai.toLocaleString();
+        document.getElementById('user-xiu').innerText = userBets.xiu.toLocaleString();
+        document.getElementById('count-tai').innerText = peopleCount.tai;
+        document.getElementById('count-xiu').innerText = peopleCount.xiu;
+        document.getElementById('total-tai').innerText = (userBets.tai + botBets.tai).toLocaleString();
+        document.getElementById('total-xiu').innerText = (userBets.xiu + botBets.xiu).toLocaleString();
+    }
+
+    [1,2,3].forEach(i => renderDice(`dice${i}`, i));
+    initHistory();
+    startRound();
+    addChatMessage("HỆ THỐNG", "Chào mừng bạn đến với sòng bài 2026. Chúc bạn may mắn!", true);
+</script>
+</body>
+</html>
